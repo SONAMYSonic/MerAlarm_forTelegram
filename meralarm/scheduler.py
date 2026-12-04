@@ -20,6 +20,7 @@ from .control import Controls
 from .models import Item
 from .notifiers.queue import SendQueue
 from .ratelimit import RateLimiter
+from .silence import seller_keys
 from .sources.base import ItemSource
 from .store import SeenStore
 
@@ -238,14 +239,15 @@ class Scheduler:
         if not new and not drops:
             return new, drops
         candidates = new + [i for i, _ in drops]
+        # 판매자는 판매자 번호로, Shops 가게는 shop:가게번호 로 막혀 있다(silence.py).
         muted, blocked = self._store.silenced(
-            [i.id for i in candidates], [i.seller_id for i in candidates]
+            [i.id for i in candidates], [k for i in candidates for k in seller_keys(i)]
         )
         if not muted and not blocked:
             return new, drops
 
         def quiet(item: Item) -> bool:
-            return item.id in muted or item.seller_id in blocked
+            return item.id in muted or any(k in blocked for k in seller_keys(item))
 
         kept_new = [i for i in new if not quiet(i)]
         kept_drops = [(i, p) for i, p in drops if not quiet(i)]

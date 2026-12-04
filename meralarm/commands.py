@@ -33,7 +33,7 @@ from .alerts import raw
 from .notifiers.queue import SendQueue
 from .notifiers.telegram import API
 from .scheduler import Scheduler
-from .silence import SilenceCommands, action_to_command, undo_actions
+from .silence import SilenceCommands, action_to_command, stale_reason, undo_actions
 from .store import SeenStore
 from .text import fold
 
@@ -91,11 +91,12 @@ HELP = """<b>MerAlarm 명령어</b>
 /pause <i>[30m]</i> — 잠시 멈춤 (시간 생략 시 무기한)
 /resume — 다시 시작
 /mute — 무시 중인 상품 (값을 내려도 안 알림)
-/block — 차단한 판매자
+/block — 차단한 판매자·Shops 가게
 /help — 이 도움말
 
 <b>이 상품·이 판매자는 그만</b>
 알림 아래의 <b>🔇 이 상품 무시</b> · <b>🚫 판매자 차단</b> 버튼을 누르면 됩니다.
+Shops 상품에는 <b>🚫 가게 차단</b> 이 붙습니다.
 잘못 눌렀으면 답장의 <b>↩ 되돌리기</b> 를 누르세요.
 가격 기록은 계속하므로 되돌리면 그때부터 다시 알립니다.
 
@@ -1242,7 +1243,7 @@ class TelegramCommands:
         if command is None:
             # 지금은 없는 버튼이다. 옛 버전이 보낸 알림의 버튼일 수 있다.
             log.warning("모르는 버튼을 무시했습니다: %s", token[:40])
-            await self._answer(query_id, "더 이상 쓰지 않는 버튼입니다.")
+            await self._answer(query_id, stale_reason(token))
             return
 
         log.info("텔레그램 버튼: %s", command)

@@ -22,7 +22,7 @@ from discord import app_commands
 from .. import alerts
 from ..alerts import Alert
 from ..commands import GLOBAL_SETTINGS, KEYWORD_SETTINGS, CommandCore
-from ..silence import action_to_command, undo_actions
+from ..silence import action_to_command, stale_reason, undo_actions
 from . import discord_embed, markup
 
 # 봇이 아직 안 붙었을 때 알림 하나를 얼마나 기다려 줄지. 무한정 기다리면 디스코드가
@@ -304,7 +304,7 @@ class DiscordBot:
         command = action_to_command(token)
         if command is None:
             # 지금은 없는 버튼이다. 옛 버전이 보낸 알림의 버튼일 수 있다.
-            await interaction.response.send_message("더 이상 쓰지 않는 버튼입니다.", ephemeral=True)
+            await interaction.response.send_message(stale_reason(token), ephemeral=True)
             return
         await self._run(interaction, command, undo_actions(token))
 
@@ -427,10 +427,10 @@ class DiscordBot:
             text = "/mute" if verb == "list" else f"/mute {verb} {item or ''}".rstrip()
             await self._run(interaction, text)
 
-        @tree.command(name="block", description="판매자 차단 — 이 판매자 상품은 안 알림")
+        @tree.command(name="block", description="판매자·Shops 가게 차단 — 그 상품은 안 알림")
         @app_commands.describe(
             action="무엇을 할지 (비우면 목록, 판매자만 적으면 차단하기)",
-            seller="판매자 프로필 주소나 번호 (숫자)",
+            seller="판매자 주소·번호, Shops 는 가게 주소나 shop:가게번호",
         )
         @app_commands.choices(
             action=[

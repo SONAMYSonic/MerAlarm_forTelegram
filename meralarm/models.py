@@ -38,6 +38,9 @@ class Item:
     shipping_payer_id: int
     seller_id: str
     item_type: str = TYPE_MERCARI
+    # Shops 가게 번호. 개인 판매는 빈 문자열이다. Shops 가게의 상당수는 seller_id 로
+    # 0 을 주고 가게를 이것으로만 구분한다(실측 Shops 상품 36건 중 29건).
+    shop_id: str = ""
 
     @property
     def is_shops(self) -> bool:
